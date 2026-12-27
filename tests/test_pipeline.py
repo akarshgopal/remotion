@@ -200,3 +200,11 @@ def test_modal_blender_and_colab_notebook_parse_cleanly() -> None:
     assert len(code_cells) == 8
     for cell in code_cells:
         ast.parse("".join(cell["source"]))
+
+    nb_oneclick = json.loads(
+        (REPO_ROOT / "notebooks" / "moveset_oneclick_colab.ipynb").read_text(encoding="utf-8")
+    )
+    oneclick_cells = [c for c in nb_oneclick["cells"] if c["cell_type"] == "code"]
+    assert len(oneclick_cells) == 2
+    for cell in oneclick_cells:
+        ast.parse("".join(cell["source"]))

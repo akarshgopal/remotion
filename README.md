@@ -1,6 +1,6 @@
 # moveset-mocap
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/akarshgopal/remotion/blob/main/notebooks/colab_prototype.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/akarshgopal/remotion/blob/main/notebooks/moveset_oneclick_colab.ipynb)
 
 End-to-end automated pipeline for turning **YouTube / video game movesets** into proportion-retargeted, joint- & physics-constrained 3D skeletal animations for **both Games (`.bvh` / `.fbx`) and Robotics (`MJCF` / `URDF` / `mjlab` `.npz` / `GMR` `.pkl` / `.csv`)**.
 
