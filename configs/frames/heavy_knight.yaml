@@ -1,0 +1,227 @@
+name: heavy_knight
+domain: game
+description: >
+  Bulky 2.05m plate-armored boss/knight frame. Broad shoulders, shorter neck clearance,
+  restricted armor ROM (pauldron/cuirass/greave limits), lower peak angular velocity, and
+  high segment mass/inertia so movesets feel weighty and grounded.
+target_height_m: 2.05
+max_root_speed_m_s: 5.5
+max_jump_height_m: 0.65
+foot_contact_vel_thresh_m_s: 0.06
+foot_contact_height_thresh_m: 0.08
+foot_joints: [left_foot, right_foot]
+
+joints:
+  - name: pelvis
+    parent: null
+    offset_m: [0.0, 1.05, 0.0]
+    axes: [x, y, z]
+    mass_kg: 24.0
+    capsule_radius_m: 0.13
+    source_joint: pelvis
+
+  - name: spine
+    parent: pelvis
+    offset_m: [0.0, 0.17, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-18, 28], y: [-20, 20], z: [-15, 15] }
+    max_vel_deg_s: 190
+    max_acc_deg_s2: 1200
+    mass_kg: 22.0
+    max_torque_nm: 260
+    capsule_radius_m: 0.13
+    source_joint: spine1
+
+  - name: chest
+    parent: spine
+    offset_m: [0.0, 0.27, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-15, 22], y: [-22, 22], z: [-12, 12] }
+    max_vel_deg_s: 190
+    max_acc_deg_s2: 1200
+    mass_kg: 28.0
+    max_torque_nm: 240
+    capsule_radius_m: 0.14
+    source_joint: spine3
+
+  - name: neck
+    parent: chest
+    offset_m: [0.0, 0.22, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-20, 25], y: [-35, 35], z: [-15, 15] }
+    max_vel_deg_s: 220
+    mass_kg: 4.0
+    max_torque_nm: 45
+    capsule_radius_m: 0.07
+    source_joint: neck
+
+  - name: head
+    parent: neck
+    offset_m: [0.0, 0.13, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-15, 15], y: [-25, 25], z: [-12, 12] }
+    max_vel_deg_s: 240
+    mass_kg: 7.5
+    max_torque_nm: 35
+    capsule_radius_m: 0.11
+    source_joint: head
+
+  # Broad pauldron-restricted arms
+  - name: left_shoulder
+    parent: chest
+    offset_m: [0.28, 0.16, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-115, 45], y: [-65, 70], z: [-15, 110] }
+    max_vel_deg_s: 320
+    max_acc_deg_s2: 1500
+    mass_kg: 7.0
+    max_torque_nm: 180
+    capsule_radius_m: 0.075
+    source_joint: left_shoulder
+
+  - name: left_elbow
+    parent: left_shoulder
+    offset_m: [0.35, 0.0, 0.0]
+    axes: [y, x]
+    rom_deg: { y: [-115, 5], x: [-65, 65] }
+    max_vel_deg_s: 360
+    max_acc_deg_s2: 1600
+    mass_kg: 5.0
+    max_torque_nm: 130
+    capsule_radius_m: 0.065
+    source_joint: left_elbow
+
+  - name: left_wrist
+    parent: left_elbow
+    offset_m: [0.31, 0.0, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-45, 45], y: [-45, 45], z: [-25, 25] }
+    max_vel_deg_s: 420
+    mass_kg: 2.0
+    max_torque_nm: 45
+    capsule_radius_m: 0.048
+    source_joint: left_wrist
+
+  - name: right_shoulder
+    parent: chest
+    offset_m: [-0.28, 0.16, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-115, 45], y: [-70, 65], z: [-110, 15] }
+    max_vel_deg_s: 320
+    max_acc_deg_s2: 1500
+    mass_kg: 7.0
+    max_torque_nm: 180
+    capsule_radius_m: 0.075
+    source_joint: right_shoulder
+
+  - name: right_elbow
+    parent: right_shoulder
+    offset_m: [-0.35, 0.0, 0.0]
+    axes: [y, x]
+    rom_deg: { y: [-5, 115], x: [-65, 65] }
+    max_vel_deg_s: 360
+    max_acc_deg_s2: 1600
+    mass_kg: 5.0
+    max_torque_nm: 130
+    capsule_radius_m: 0.065
+    source_joint: right_elbow
+
+  - name: right_wrist
+    parent: right_elbow
+    offset_m: [-0.31, 0.0, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-45, 45], y: [-45, 45], z: [-25, 25] }
+    max_vel_deg_s: 420
+    mass_kg: 2.0
+    max_torque_nm: 45
+    capsule_radius_m: 0.048
+    source_joint: right_wrist
+
+  # Heavy greave-restricted legs
+  - name: left_hip
+    parent: pelvis
+    offset_m: [0.14, -0.06, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-90, 25], y: [-30, 30], z: [-18, 40] }
+    max_vel_deg_s: 280
+    max_acc_deg_s2: 1400
+    mass_kg: 16.0
+    max_torque_nm: 320
+    capsule_radius_m: 0.095
+    source_joint: left_hip
+
+  - name: left_knee
+    parent: left_hip
+    offset_m: [0.0, -0.48, 0.0]
+    axes: [x]
+    rom_deg: { x: [0, 115] }
+    max_vel_deg_s: 340
+    mass_kg: 9.0
+    max_torque_nm: 260
+    capsule_radius_m: 0.075
+    source_joint: left_knee
+
+  - name: left_foot
+    parent: left_knee
+    offset_m: [0.0, -0.47, 0.0]
+    axes: [x, z]
+    rom_deg: { x: [-30, 28], z: [-15, 15] }
+    max_vel_deg_s: 280
+    mass_kg: 3.5
+    max_torque_nm: 150
+    capsule_radius_m: 0.062
+    source_joint: left_ankle
+
+  - name: right_hip
+    parent: pelvis
+    offset_m: [-0.14, -0.06, 0.0]
+    axes: [x, y, z]
+    rom_deg: { x: [-90, 25], y: [-30, 30], z: [-40, 18] }
+    max_vel_deg_s: 280
+    max_acc_deg_s2: 1400
+    mass_kg: 16.0
+    max_torque_nm: 320
+    capsule_radius_m: 0.095
+    source_joint: right_hip
+
+  - name: right_knee
+    parent: right_hip
+    offset_m: [0.0, -0.48, 0.0]
+    axes: [x]
+    rom_deg: { x: [0, 115] }
+    max_vel_deg_s: 340
+    mass_kg: 9.0
+    max_torque_nm: 260
+    capsule_radius_m: 0.075
+    source_joint: right_knee
+
+  - name: right_foot
+    parent: right_knee
+    offset_m: [0.0, -0.47, 0.0]
+    axes: [x, z]
+    rom_deg: { x: [-30, 28], z: [-15, 15] }
+    max_vel_deg_s: 280
+    mass_kg: 3.5
+    max_torque_nm: 150
+    capsule_radius_m: 0.062
+    source_joint: right_ankle
+
+rig_presets:
+  ue5_manny:
+    pelvis: pelvis
+    spine: spine_01
+    chest: spine_03
+    neck: neck_01
+    head: head
+    left_shoulder: upperarm_l
+    left_elbow: lowerarm_l
+    left_wrist: hand_l
+    right_shoulder: upperarm_r
+    right_elbow: lowerarm_r
+    right_wrist: hand_r
+    left_hip: thigh_l
+    left_knee: calf_l
+    left_foot: foot_l
+    right_hip: thigh_r
+    right_knee: calf_r
+    right_foot: foot_r
