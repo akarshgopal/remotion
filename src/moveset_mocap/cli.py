@@ -61,20 +61,23 @@ def cmd_ingest(
 def cmd_extract_local(
     video: Path = typer.Argument(..., help="Normalized 30 fps MP4 clip"),
     gemx_repo: Path = typer.Option(..., "--gemx-repo", help="Local clone of NVlabs/GEM-X"),
-    soma_assets: Path = typer.Option(..., "--soma-assets", help="Local SOMA assets directory"),
+    soma_assets: Optional[Path] = typer.Option(None, "--soma-assets", help="Optional local SOMA assets directory"),
+    weights_dir: Optional[Path] = typer.Option(None, "--weights-dir", help="Downloaded nvidia/GEM-X weights directory"),
     out_dir: Path = typer.Option(Path("./outputs/gemx_local"), "--out", "-o"),
-    camera_mode: str = typer.Option("vipe", help="'vipe' (moving camera) or 'static'"),
+    camera_mode: str = typer.Option("auto", help="'auto' (built-in SIFT/homography), 'static', or 'vipe'"),
     extract_hands: bool = typer.Option(False, help="Also run EgoHand-v1 hand pose"),
     egohand_ckpt: Optional[Path] = typer.Option(None),
     hand_detector: Optional[Path] = typer.Option(None),
 ) -> None:
     """Stage 1 (Local 16 GB RTX 4060 Ti): Run NVIDIA GEM-X and save canonical motion_clip.npz."""
+    mode = camera_mode if camera_mode in ("auto", "static", "vipe") else "auto"
     npz_path = run_local_gemx(
         video_path=video,
         out_dir=out_dir,
         gemx_repo_dir=gemx_repo,
         soma_assets_dir=soma_assets,
-        camera_mode="static" if camera_mode == "static" else "vipe",
+        weights_dir=weights_dir,
+        camera_mode=mode,  # type: ignore[arg-type]
         extract_hands=extract_hands,
         egohand_ckpt=egohand_ckpt,
         hand_detector_onnx=hand_detector,
