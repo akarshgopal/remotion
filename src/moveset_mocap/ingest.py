@@ -36,6 +36,16 @@ def _require_bin(name: str) -> str:
     return found
 
 
+def _run_checked(cmd: List[str]) -> subprocess.CompletedProcess[str]:
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        raise RuntimeError(
+            f"Command failed (exit {res.returncode}): {' '.join(cmd)}\n"
+            f"--- STDERR ---\n{res.stderr[-2000:].strip()}"
+        )
+    return res
+
+
 def download_youtube_clip(
     url: str,
     out_dir: str | Path,
@@ -43,7 +53,7 @@ def download_youtube_clip(
     end_sec: Optional[float] = None,
     max_height: int = 1080,
 ) -> Path:
-    """Download a YouTube (or yt-dlp supported) clip as MP4."""
+    """Download a YouTube (or yt-dlp supported) video-only clip as MP4."""
     yt_dlp = _require_bin("yt-dlp")
     out_root = Path(out_dir)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -52,7 +62,7 @@ def download_youtube_clip(
     cmd = [
         yt_dlp,
         "-f",
-        f"bestvideo[height<={max_height}][ext=mp4]+bestaudio[ext=m4a]/best[height<={max_height}][ext=mp4]/best",
+        f"bv*[height<={max_height}][ext=mp4]/bv*[height<={max_height}]/b[height<={max_height}]/b",
         "--merge-output-format",
         "mp4",
         "-o",
@@ -64,7 +74,7 @@ def download_youtube_clip(
         cmd.extend(["--download-sections", f"*{s}-{e}", "--force-keyframes-at-cuts"])
     cmd.append(url)
 
-    subprocess.run(cmd, check=True)
+    _run_checked(cmd)
     raw_mp4 = out_root / "source_raw.mp4"
     if not raw_mp4.exists():
         matches = sorted(out_root.glob("source_raw.*"))
@@ -80,8 +90,10 @@ def normalize_video(
     target_fps: float = 30.0,
     hud_crop_frac: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0),
     max_duration_sec: Optional[float] = 60.0,
+    start_sec: Optional[float] = None,
+    end_sec: Optional[float] = None,
 ) -> Path:
-    """Normalize clip to constant 30 fps H.264 and optionally crop HUD edges.
+    """Normalize clip to constant 30 fps H.264, optional timestamp trim, and HUD edge crop.
 
     Args:
         hud_crop_frac: (top, bottom, left, right) fractional margins in [0, 0.4] to crop out game UI.
@@ -104,7 +116,12 @@ def normalize_video(
             f"crop=trunc(({w_expr})/2)*2:trunc(({h_expr})/2)*2:trunc({x_expr}):trunc({y_expr})"
         )
 
-    cmd = [ffmpeg, "-y", "-i", str(in_path), "-vf", ",".join(vf_filters)]
+    cmd = [ffmpeg, "-y"]
+    if start_sec is not None and start_sec > 0:
+        cmd.extend(["-ss", f"{start_sec:.3f}"])
+    if end_sec is not None and (start_sec is None or end_sec > start_sec):
+        cmd.extend(["-to", f"{end_sec:.3f}"])
+    cmd.extend(["-i", str(in_path), "-vf", ",".join(vf_filters)])
     if max_duration_sec is not None:
         cmd.extend(["-t", f"{max_duration_sec:.2f}"])
     cmd.extend(
@@ -119,7 +136,7 @@ def normalize_video(
             str(out_path),
         ]
     )
-    subprocess.run(cmd, check=True)
+    _run_checked(cmd)
     return out_path
 
 
@@ -162,7 +179,7 @@ def split_on_scene_cuts(
         while cur < e_sec - 0.1:
             nxt = min(cur + max_clip_sec, e_sec)
             seg_path = out_root / f"shot_{seg_idx:03d}.mp4"
-            subprocess.run(
+            _run_checked(
                 [
                     ffmpeg,
                     "-y",
@@ -180,8 +197,7 @@ def split_on_scene_cuts(
                     "18",
                     "-an",
                     str(seg_path),
-                ],
-                check=True,
+                ]
             )
             segments.append(ClipSegment(video_path=seg_path, start_sec=cur, end_sec=nxt))
             seg_idx += 1
@@ -202,12 +218,15 @@ def ingest_source(
     root = Path(work_dir)
     root.mkdir(parents=True, exist_ok=True)
 
-    if source.startswith(("http://", "https://")):
+    is_url = source.startswith(("http://", "https://"))
+    if is_url:
         raw_path = download_youtube_clip(source, root / "raw", start_sec=start_sec, end_sec=end_sec)
+        local_start, local_end = None, None
     else:
         raw_path = Path(source)
         if not raw_path.exists():
             raise FileNotFoundError(f"Input video does not exist: {raw_path}")
+        local_start, local_end = start_sec, end_sec
 
     norm_path = normalize_video(
         raw_path,
@@ -215,6 +234,8 @@ def ingest_source(
         target_fps=30.0,
         hud_crop_frac=hud_crop_frac,
         max_duration_sec=None if split_shots else 60.0,
+        start_sec=local_start,
+        end_sec=local_end,
     )
     if split_shots:
         return split_on_scene_cuts(norm_path, root / "shots")

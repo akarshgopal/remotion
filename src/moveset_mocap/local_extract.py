@@ -68,7 +68,16 @@ def run_local_gemx(
     if postprocess:
         body_cmd.append("--postprocess")
 
-    subprocess.run(body_cmd, cwd=str(repo), check=True)
+    def _run_gem(cmd: list[str]) -> None:
+        res = subprocess.run(cmd, cwd=str(repo), capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(
+                f"gem-infer failed (exit {res.returncode}): {' '.join(cmd)}\n"
+                f"--- STDOUT ---\n{res.stdout[-2000:]}\n"
+                f"--- STDERR ---\n{res.stderr[-2000:]}"
+            )
+
+    _run_gem(body_cmd)
 
     hands_pt: Optional[Path] = None
     if extract_hands:
@@ -97,7 +106,7 @@ def run_local_gemx(
             "--output",
             str(hands_pt),
         ]
-        subprocess.run(hand_cmd, cwd=str(repo), check=True)
+        _run_gem(hand_cmd)
 
     clip = load_gemx_motion_pt(motion_pt, hands_pt_path=hands_pt, fps=30.0)
     return clip.save_npz(out_root / "motion_clip.npz")
